@@ -19,3 +19,5 @@ small, .error { color: #a12d2d; font-weight: 400; }
 table { width: 100%; border-collapse: collapse; background: #fff; white-space: nowrap; }
 th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid #dde6e3; }
 th:first-child, td:first-child { text-align: left; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; grid-column: 1 / -1; }
+.secondary { background: transparent; color: #0f6b55; border: 1px solid #0f6b55; }

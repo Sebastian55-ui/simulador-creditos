@@ -1,9 +1,9 @@
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { ScheduleTable } from './schedule-table';
+import { SimulatorState } from './simulator-state';
 import { Plan, SimulationRequest, SimulationService } from './simulation.service';
 
 @Component({
@@ -13,44 +13,33 @@ import { Plan, SimulationRequest, SimulationService } from './simulation.service
 })
 export class Simulator {
   private api = inject(SimulationService);
-  private fb = inject(FormBuilder);
 
-  form = this.fb.group({
-    clientName: ['', [Validators.required, Validators.pattern(/.*\S.*/), Validators.maxLength(120)]],
-    loanAmount: [null as number | null, [Validators.required, Validators.min(1)]],
-    interestRate: [null as number | null, [Validators.required, Validators.min(0.01), Validators.max(100)]],
-    termMonths: [null as number | null, [Validators.required, Validators.min(1), Validators.max(360), Validators.pattern(/^\d+$/)]],
-  });
-
-  plan = signal<Plan | null>(null);
-  message = signal('');
-  error = signal('');
-  busy = signal(false);
-  saved = signal(false);
-  private request?: SimulationRequest;
-
-  constructor() {
-    // Si cambian los datos, el plan anterior ya no es válido
-    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.plan.set(null);
-      this.message.set('');
-      this.error.set('');
-    });
-  }
+  private state = inject(SimulatorState);
+  form = this.state.form;
+  plan = this.state.plan;
+  message = this.state.message;
+  error = this.state.error;
+  busy = this.state.busy;
+  saved = this.state.saved;
 
   invalid(name: keyof typeof this.form.controls) {
     const c = this.form.controls[name];
     return c.touched && c.invalid;
   }
 
+  clear() {
+    this.form.reset(); // el plan y los mensajes se borran al cambiar el formulario
+    this.saved.set(false);
+  }
+
   calculate() {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
-    this.request = this.form.getRawValue() as SimulationRequest;
-    const sent = this.request;
+    this.state.request = this.form.getRawValue() as SimulationRequest;
+    const sent = this.state.request;
     this.api.calculate(sent).subscribe({
       next: (plan) => {
-        if (sent !== this.request) return;
+        if (sent !== this.state.request) return;
         this.plan.set(plan);
         this.saved.set(false);
       },
@@ -60,9 +49,9 @@ export class Simulator {
 
   save() {
     const plan = this.plan();
-    if (!plan || !this.request) return;
+    if (!plan || !this.state.request) return;
     this.busy.set(true);
-    this.api.save(this.request, plan).subscribe({
+    this.api.save(this.state.request, plan).subscribe({
       next: () => { this.busy.set(false); this.saved.set(true); this.message.set('Simulación guardada.'); },
       error: (e: HttpErrorResponse) => { this.busy.set(false); this.showError(e); },
     });

@@ -16,7 +16,10 @@
     <input type="number" formControlName="termMonths" placeholder="36">
     @if (invalid('termMonths')) { <small>Un número entero entre 1 y 360.</small> }
   </label>
-  <div><button type="submit">Calcular cuotas</button></div>
+  <div class="actions">
+    <button type="submit">Calcular cuotas</button>
+    <button type="button" class="secondary" (click)="clear()" [disabled]="busy()">Limpiar</button>
+  </div>
 </form>
 
 @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
