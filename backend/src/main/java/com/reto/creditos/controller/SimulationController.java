@@ -1,7 +1,6 @@
 package com.reto.creditos.controller;
 
 import com.reto.creditos.dto.*;
-import com.reto.creditos.entity.Simulation;
 import com.reto.creditos.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,10 +23,10 @@ public class SimulationController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Simulation create(@Valid @RequestBody SimulationRequest r) { return service.create(r); }
+    public SimulationResponse create(@Valid @RequestBody SimulationRequest r) { return service.create(r); }
 
     @GetMapping
-    public List<Simulation> list(
+    public List<SimulationResponse> list(
             @RequestParam(defaultValue = "") String clientName,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
@@ -35,10 +34,10 @@ public class SimulationController {
     }
 
     @GetMapping("/{id}")
-    public Simulation get(@PathVariable Long id) { return service.findById(id); }
+    public SimulationResponse get(@PathVariable Long id) { return service.findById(id); }
 
     @PutMapping("/{id}")
-    public Simulation update(@PathVariable Long id, @Valid @RequestBody SimulationRequest r) { return service.update(id, r); }
+    public SimulationResponse update(@PathVariable Long id, @Valid @RequestBody SimulationRequest r) { return service.update(id, r); }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

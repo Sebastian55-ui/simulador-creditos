@@ -16,28 +16,32 @@ public class SimulationService {
     private final SimulationRepository repository;
     private final AmortizationService amortization;
 
-    public Simulation create(SimulationRequest r) {
-        return save(new Simulation(), r);
+    public SimulationResponse create(SimulationRequest r) {
+        return SimulationResponse.from(save(new Simulation(), r));
     }
 
-    public Simulation update(Long id, SimulationRequest r) {
-        return save(findById(id), r);
+    public SimulationResponse update(Long id, SimulationRequest r) {
+        return SimulationResponse.from(save(findEntity(id), r));
     }
 
-    public List<Simulation> search(String name, LocalDate from, LocalDate to) {
+    public List<SimulationResponse> search(String name, LocalDate from, LocalDate to) {
         LocalDateTime start = from == null ? LocalDate.of(1970, 1, 1).atStartOfDay() : from.atStartOfDay();
         // "to" incluye el día completo
         LocalDateTime end = to == null ? LocalDate.of(9999, 1, 1).atStartOfDay() : to.plusDays(1).atStartOfDay();
         return repository.findByClientNameContainingIgnoreCaseAndCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtDesc(
-                name, start, end);
+                name, start, end).stream().map(SimulationResponse::from).toList();
     }
 
-    public Simulation findById(Long id) {
+    public SimulationResponse findById(Long id) {
+        return SimulationResponse.from(findEntity(id));
+    }
+
+    private Simulation findEntity(Long id) {
         return repository.findById(id).orElseThrow(() -> new NotFoundException("No existe la simulación " + id));
     }
 
     public void delete(Long id) {
-        repository.delete(findById(id));
+        repository.delete(findEntity(id));
     }
 
     private Simulation save(Simulation s, SimulationRequest r) {
