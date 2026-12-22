@@ -6,6 +6,8 @@ import com.reto.creditos.exception.NotFoundException;
 import com.reto.creditos.repository.SimulationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -22,8 +24,12 @@ public class SimulationService {
         return save(findById(id), r);
     }
 
-    public List<Simulation> search(String name) {
-        return repository.findByClientNameContainingIgnoreCaseOrderByCreatedAtDesc(name);
+    public List<Simulation> search(String name, LocalDate from, LocalDate to) {
+        LocalDateTime start = from == null ? LocalDate.of(1970, 1, 1).atStartOfDay() : from.atStartOfDay();
+        // "to" incluye el día completo
+        LocalDateTime end = to == null ? LocalDate.of(9999, 1, 1).atStartOfDay() : to.plusDays(1).atStartOfDay();
+        return repository.findByClientNameContainingIgnoreCaseAndCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtDesc(
+                name, start, end);
     }
 
     public Simulation findById(Long id) {

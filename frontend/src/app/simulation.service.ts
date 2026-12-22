@@ -26,7 +26,7 @@ export class SimulationService {
     return this.http.post<Simulation>(this.url, { ...r, ...totals });
   }
 
-  list(clientName: string) {
-    return this.http.get<Simulation[]>(this.url, { params: { clientName } });
+  list(filters: { clientName: string; from: string; to: string }) {
+    return this.http.get<Simulation[]>(this.url, { params: filters });
   }
 }

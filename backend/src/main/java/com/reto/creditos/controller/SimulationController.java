@@ -5,8 +5,10 @@ import com.reto.creditos.entity.Simulation;
 import com.reto.creditos.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -25,7 +27,12 @@ public class SimulationController {
     public Simulation create(@Valid @RequestBody SimulationRequest r) { return service.create(r); }
 
     @GetMapping
-    public List<Simulation> list(@RequestParam(defaultValue = "") String clientName) { return service.search(clientName); }
+    public List<Simulation> list(
+            @RequestParam(defaultValue = "") String clientName,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return service.search(clientName, from, to);
+    }
 
     @GetMapping("/{id}")
     public Simulation get(@PathVariable Long id) { return service.findById(id); }
